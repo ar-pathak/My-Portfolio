@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: 248 248 247;
+    --color-surface: 255 255 255;
+    --color-surface-hover: 244 244 245;
+    --color-border: 228 228 231;
+    --color-border-strong: 212 212 216;
+    --color-fg: 9 9 11;
+    --color-muted: 82 82 91;
+    --color-subtle: 113 113 122;
+    --color-accent: 5 150 105;
+    --spotlight-glow: rgba(5, 150, 105, 0.09);
+    --spotlight-border: rgba(5, 150, 105, 0.42);
+    --grid-line: rgba(9, 9, 11, 0.035);
+    color-scheme: light;
+  }
+
+  .dark {
+    --color-bg: 9 9 11;
+    --color-surface: 17 17 20;
+    --color-surface-hover: 23 23 27;
+    --color-border: 39 39 42;
+    --color-border-strong: 63 63 70;
+    --color-fg: 250 250 250;
+    --color-muted: 161 161 170;
+    --color-subtle: 113 113 122;
+    --color-accent: 16 185 129;
+    --spotlight-glow: rgba(16, 185, 129, 0.075);
+    --spotlight-border: rgba(16, 185, 129, 0.48);
+    --grid-line: rgba(250, 250, 250, 0.028);
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-padding-top: 5.5rem;
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-fg));
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(16, 185, 129, 0.22);
+    color: rgb(var(--color-accent));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle architectural grid background */
+.editorial-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Spotlight Bento Card effect */
+.spotlight-card {
+  position: relative;
+  --mouse-x: -999px;
+  --mouse-y: -999px;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-glow),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-border),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .spotlight-card::before,
+  .spotlight-card::after {
+    transition: none;
+  }
+
+  .animate-pulse-dot {
+    animation: none !important;
+  }
+}
+
+/* Refined custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-border-strong));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-muted));
+}
