@@ -11,10 +11,10 @@
     --color-border-strong: 212 212 216;
     --color-fg: 9 9 11;
     --color-muted: 82 82 91;
-    --color-subtle: 113 113 122;
-    --color-accent: 5 150 105;
-    --spotlight-glow: rgba(5, 150, 105, 0.09);
-    --spotlight-border: rgba(5, 150, 105, 0.42);
+    --color-subtle: 101 101 110;
+    --color-accent: 4 120 87;
+    --spotlight-glow: rgba(4, 120, 87, 0.09);
+    --spotlight-border: rgba(4, 120, 87, 0.42);
     --grid-line: rgba(9, 9, 11, 0.035);
     color-scheme: light;
   }
@@ -27,7 +27,7 @@
     --color-border-strong: 63 63 70;
     --color-fg: 250 250 250;
     --color-muted: 161 161 170;
-    --color-subtle: 113 113 122;
+    --color-subtle: 145 145 155;
     --color-accent: 16 185 129;
     --spotlight-glow: rgba(16, 185, 129, 0.075);
     --spotlight-border: rgba(16, 185, 129, 0.48);
@@ -56,6 +56,14 @@
     outline: 2px solid rgb(var(--color-accent));
     outline-offset: 2px;
   }
+}
+
+/* Disable transitions briefly during theme toggle for an atomic switch */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 /* Subtle architectural grid background */
@@ -128,6 +136,13 @@
 
   .animate-pulse-dot {
     animation: none !important;
+  }
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

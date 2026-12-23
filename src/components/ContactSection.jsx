@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -15,12 +15,26 @@ export function ContactSection({ onCopy, onNotify }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [mailtoUrl, setMailtoUrl] = useState('');
+  const [formattedMessage, setFormattedMessage] = useState('');
   const [copiedField, setCopiedField] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleCopyItem = (field, value, label) => {
     onCopy(value, label);
     setCopiedField(field);
-    window.setTimeout(() => {
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
       setCopiedField((prev) => (prev === field ? null : prev));
     }, 1800);
   };
@@ -46,15 +60,21 @@ export function ContactSection({ onCopy, onNotify }) {
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${form.name.trim()}`);
+    const cleanName = form.name.trim();
+    const cleanEmail = form.email.trim();
+    const cleanMessage = form.message.trim();
+    const plainText = `To: ${PROFILE.email}\nSubject: Portfolio Inquiry from ${cleanName}\n\nName: ${cleanName}\nEmail: ${cleanEmail}\n\n${cleanMessage}`;
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${cleanName}`);
     const body = encodeURIComponent(
-      `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
+      `Name: ${cleanName}\nEmail: ${cleanEmail}\n\n${cleanMessage}`
     );
-    const mailtoUrl = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    const nextMailto = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
 
+    setMailtoUrl(nextMailto);
+    setFormattedMessage(plainText);
     setSubmitted(true);
     onNotify('Opening your email client with the message pre-filled', 'info');
-    window.location.href = mailtoUrl;
+    window.location.href = nextMailto;
   };
 
   const handleChange = (field) => (e) => {
@@ -62,7 +82,9 @@ export function ContactSection({ onCopy, onNotify }) {
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
     }
-    if (submitted) setSubmitted(false);
+    if (submitted) {
+      setSubmitted(false);
+    }
   };
 
   return (
@@ -72,8 +94,8 @@ export function ContactSection({ onCopy, onNotify }) {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <SpotlightCard className="p-6 sm:p-8 lg:p-10">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <SpotlightCard className="p-5 sm:p-8 lg:p-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
               {/* Left Copy & Direct Contact */}
               <div className="flex flex-col justify-between lg:col-span-5">
                 <div>
@@ -88,11 +110,11 @@ export function ContactSection({ onCopy, onNotify }) {
                   </p>
                 </div>
 
-                <div className="mt-8 space-y-3">
+                <div className="mt-7 space-y-3">
                   {/* Email Copy Card */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5 transition-colors hover:border-border-strong">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent">
+                  <div className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-bg px-3 py-3 transition-colors hover:border-border-strong sm:gap-3 sm:p-3.5">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent sm:h-9 sm:w-9">
                         <Mail className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
@@ -101,7 +123,7 @@ export function ContactSection({ onCopy, onNotify }) {
                         </p>
                         <a
                           href={`mailto:${PROFILE.email}`}
-                          className="block truncate font-mono text-xs font-medium text-fg hover:text-accent sm:text-sm"
+                          className="block whitespace-nowrap font-mono text-[12px] font-medium text-fg hover:text-accent sm:text-sm"
                         >
                           {PROFILE.email}
                         </a>
@@ -112,27 +134,28 @@ export function ContactSection({ onCopy, onNotify }) {
                       onClick={() =>
                         handleCopyItem('email', PROFILE.email, 'Email copied to clipboard')
                       }
-                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 font-mono text-[11px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-fg"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface font-mono text-[11px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-fg sm:h-8 sm:w-auto sm:px-2.5"
                       aria-label="Copy email address"
+                      title="Copy email"
                     >
                       {copiedField === 'email' ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                          <span className="text-accent">Copied</span>
+                          <span className="hidden text-accent sm:inline">Copied</span>
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copy</span>
+                          <span className="hidden sm:inline">Copy</span>
                         </>
                       )}
                     </button>
                   </div>
 
                   {/* Phone Copy Card */}
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-bg p-3.5 transition-colors hover:border-border-strong">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent">
+                  <div className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-bg px-3 py-3 transition-colors hover:border-border-strong sm:gap-3 sm:p-3.5">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent sm:h-9 sm:w-9">
                         <Phone className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
@@ -141,7 +164,7 @@ export function ContactSection({ onCopy, onNotify }) {
                         </p>
                         <a
                           href={`tel:${PROFILE.phoneHref}`}
-                          className="block truncate font-mono text-xs font-medium text-fg hover:text-accent sm:text-sm"
+                          className="block whitespace-nowrap font-mono text-[12px] font-medium text-fg hover:text-accent sm:text-sm"
                         >
                           {PROFILE.phone}
                         </a>
@@ -152,18 +175,19 @@ export function ContactSection({ onCopy, onNotify }) {
                       onClick={() =>
                         handleCopyItem('phone', PROFILE.phone, 'Phone number copied to clipboard')
                       }
-                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 font-mono text-[11px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-fg"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface font-mono text-[11px] font-medium text-muted transition-colors hover:border-accent/40 hover:text-fg sm:h-8 sm:w-auto sm:px-2.5"
                       aria-label="Copy phone number"
+                      title="Copy phone"
                     >
                       {copiedField === 'phone' ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                          <span className="text-accent">Copied</span>
+                          <span className="hidden text-accent sm:inline">Copied</span>
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copy</span>
+                          <span className="hidden sm:inline">Copy</span>
                         </>
                       )}
                     </button>
@@ -176,7 +200,7 @@ export function ContactSection({ onCopy, onNotify }) {
                 <form
                   onSubmit={handleSubmit}
                   noValidate
-                  className="space-y-4 rounded-xl border border-border bg-bg p-5 sm:p-6"
+                  className="space-y-4 rounded-xl border border-border bg-bg p-4 sm:p-6"
                 >
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
@@ -195,12 +219,16 @@ export function ContactSection({ onCopy, onNotify }) {
                         autoComplete="name"
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                        className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle/80 transition-colors focus:border-accent focus:outline-none ${
-                          errors.name ? 'border-red-500/70' : 'border-border'
+                        className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle transition-colors focus:border-accent focus:outline-none ${
+                          errors.name ? 'border-red-600/80 dark:border-red-400/70' : 'border-border'
                         }`}
                       />
                       {errors.name && (
-                        <p id="contact-name-error" className="mt-1 text-xs text-red-500 dark:text-red-400">
+                        <p
+                          id="contact-name-error"
+                          role="alert"
+                          className="mt-1 text-xs font-medium text-red-700 dark:text-red-400"
+                        >
                           {errors.name}
                         </p>
                       )}
@@ -222,12 +250,16 @@ export function ContactSection({ onCopy, onNotify }) {
                         autoComplete="email"
                         aria-invalid={Boolean(errors.email)}
                         aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                        className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle/80 transition-colors focus:border-accent focus:outline-none ${
-                          errors.email ? 'border-red-500/70' : 'border-border'
+                        className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle transition-colors focus:border-accent focus:outline-none ${
+                          errors.email ? 'border-red-600/80 dark:border-red-400/70' : 'border-border'
                         }`}
                       />
                       {errors.email && (
-                        <p id="contact-email-error" className="mt-1 text-xs text-red-500 dark:text-red-400">
+                        <p
+                          id="contact-email-error"
+                          role="alert"
+                          className="mt-1 text-xs font-medium text-red-700 dark:text-red-400"
+                        >
                           {errors.email}
                         </p>
                       )}
@@ -249,12 +281,16 @@ export function ContactSection({ onCopy, onNotify }) {
                       placeholder="Tell me about the project, timeline, or role..."
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                      className={`w-full resize-y rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle/80 transition-colors focus:border-accent focus:outline-none ${
-                        errors.message ? 'border-red-500/70' : 'border-border'
+                      className={`w-full resize-y rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-subtle transition-colors focus:border-accent focus:outline-none ${
+                        errors.message ? 'border-red-600/80 dark:border-red-400/70' : 'border-border'
                       }`}
                     />
                     {errors.message && (
-                      <p id="contact-message-error" className="mt-1 text-xs text-red-500 dark:text-red-400">
+                      <p
+                        id="contact-message-error"
+                        role="alert"
+                        className="mt-1 text-xs font-medium text-red-700 dark:text-red-400"
+                      >
                         {errors.message}
                       </p>
                     )}
@@ -266,7 +302,7 @@ export function ContactSection({ onCopy, onNotify }) {
                     </p>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 rounded-xl bg-fg px-5 py-2.5 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-fg px-5 py-2.5 text-sm font-semibold text-bg transition-opacity hover:opacity-90 sm:w-auto"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
                       <span>Send Message</span>
@@ -274,15 +310,40 @@ export function ContactSection({ onCopy, onNotify }) {
                   </div>
 
                   {submitted && (
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3.5 py-2.5 text-xs text-accent">
+                    <div className="flex flex-col gap-2.5 rounded-lg border border-accent/30 bg-accent/10 px-3.5 py-3 text-xs text-accent sm:flex-row sm:items-center sm:justify-between">
                       <span>Message ready in your default email app.</span>
-                      <a
-                        href={`mailto:${PROFILE.email}`}
-                        className="inline-flex shrink-0 items-center gap-1 font-mono font-medium underline underline-offset-2"
-                      >
-                        Retry mailto
-                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                      </a>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyItem(
+                              'message',
+                              formattedMessage,
+                              'Message copied — paste into webmail'
+                            )
+                          }
+                          className="inline-flex shrink-0 items-center gap-1 font-mono font-medium underline underline-offset-2"
+                        >
+                          {copiedField === 'message' ? (
+                            <>
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                              Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" aria-hidden="true" />
+                              Copy message
+                            </>
+                          )}
+                        </button>
+                        <a
+                          href={mailtoUrl || `mailto:${PROFILE.email}`}
+                          className="inline-flex shrink-0 items-center gap-1 font-mono font-medium underline underline-offset-2"
+                        >
+                          Retry mailto
+                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      </div>
                     </div>
                   )}
                 </form>

@@ -15,6 +15,9 @@ import {
 } from 'lucide-react';
 import { NAV_LINKS, PROFILE, PROJECTS } from '../data/portfolio';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function CommandPalette({
   open,
   onClose,
@@ -26,6 +29,9 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const itemRefs = useRef(new Map());
 
   const commands = useMemo(() => {
     const navigate = NAV_LINKS.map((link) => ({
@@ -47,7 +53,7 @@ export function CommandPalette({
       label: `Inspect ${project.title}`,
       hint: project.subtitle,
       icon: Layers,
-      keywords: `project architecture drawer ${project.title} ${project.stack.join(' ')}`,
+      keywords: `project architecture drawer case study ${project.title} ${project.stack.join(' ')}`,
       action: () => onSelectProject(project),
     }));
 
@@ -149,6 +155,7 @@ export function CommandPalette({
       return undefined;
     }
 
+    previousFocusRef.current = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -157,6 +164,10 @@ export function CommandPalette({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.clearTimeout(timer);
+      const prev = previousFocusRef.current;
+      if (prev && typeof prev.focus === 'function') {
+        prev.focus();
+      }
     };
   }, [open]);
 
@@ -164,16 +175,58 @@ export function CommandPalette({
     setActiveIndex(0);
   }, [query]);
 
+  // Keep active keyboard-selected option visible inside scroll container
+  useEffect(() => {
+    if (!open) return;
+    const activeCmd = filtered[activeIndex];
+    if (!activeCmd) return;
+    const node = itemRefs.current.get(activeCmd.id);
+    if (node && typeof node.scrollIntoView === 'function') {
+      node.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex, filtered, open]);
+
+  // Execute synchronously inside click/Enter handler to avoid pop-up blockers
   const execute = (cmd) => {
+    cmd.action();
     onClose();
-    window.setTimeout(() => cmd.action(), 40);
   };
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
-    } else if (e.key === 'ArrowDown') {
+      return;
+    }
+
+    if (e.key === 'Tab' && panelRef.current) {
+      const focusable = Array.from(
+        panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+      ).filter((el) => el.offsetParent !== null);
+
+      if (!focusable.length) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (!panelRef.current.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
     } else if (e.key === 'ArrowUp') {
@@ -197,6 +250,8 @@ export function CommandPalette({
     return Array.from(map.entries());
   }, [filtered]);
 
+  const activeCmdId = filtered[activeIndex] ? `cmd-opt-${filtered[activeIndex].id}` : undefined;
+
   return (
     <AnimatePresence>
       {open && (
@@ -218,6 +273,7 @@ export function CommandPalette({
 
           {/* Palette Panel */}
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, scale: 0.96, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
@@ -231,6 +287,12 @@ export function CommandPalette({
               <input
                 ref={inputRef}
                 type="text"
+                role="combobox"
+                aria-label="Search commands"
+                aria-expanded="true"
+                aria-controls="command-palette-listbox"
+                aria-autocomplete="list"
+                aria-activedescendant={activeCmdId}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Type a command or search sections, projects, links..."
@@ -242,14 +304,19 @@ export function CommandPalette({
             </div>
 
             {/* Results */}
-            <div className="max-h-[58vh] overflow-y-auto p-2">
+            <div
+              id="command-palette-listbox"
+              role="listbox"
+              aria-label="Available commands"
+              className="max-h-[58vh] overflow-y-auto p-2"
+            >
               {grouped.length === 0 ? (
                 <div className="px-4 py-10 text-center text-sm text-muted">
                   No matching commands for &ldquo;{query}&rdquo;.
                 </div>
               ) : (
                 grouped.map(([group, items]) => (
-                  <div key={group} className="mb-2 last:mb-0">
+                  <div key={group} role="group" aria-label={group} className="mb-2 last:mb-0">
                     <div className="px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-subtle">
                       {group}
                     </div>
@@ -259,7 +326,15 @@ export function CommandPalette({
                       return (
                         <button
                           key={cmd.id}
+                          id={`cmd-opt-${cmd.id}`}
+                          ref={(node) => {
+                            if (node) itemRefs.current.set(cmd.id, node);
+                            else itemRefs.current.delete(cmd.id);
+                          }}
                           type="button"
+                          role="option"
+                          aria-selected={active}
+                          tabIndex={-1}
                           onMouseEnter={() => setActiveIndex(cmd.flatIndex)}
                           onClick={() => execute(cmd)}
                           className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${

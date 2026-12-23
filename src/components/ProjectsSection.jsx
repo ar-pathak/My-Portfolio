@@ -1,6 +1,6 @@
 import { ArrowUpRight, Github, Maximize2 } from 'lucide-react';
 import { PROJECTS } from '../data/portfolio';
-import { AuroraSchematic, DevynixSchematic } from './ProjectVisuals';
+import { ProjectPreviewFrame } from './ProjectVisuals';
 import { Reveal } from './Reveal';
 import { SpotlightCard } from './SpotlightCard';
 
@@ -31,15 +31,13 @@ export function ProjectsSection({ onSelectProject }) {
               <Reveal key={project.id} delay={idx * 0.08}>
                 <SpotlightCard
                   as="article"
-                  className="group overflow-hidden p-6 sm:p-8 lg:p-9"
+                  className="group overflow-hidden p-5 sm:p-8 lg:p-9"
                 >
-                  <div
-                    className={`grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10`}
-                  >
+                  <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
                     {/* Editorial Details */}
                     <div
                       className={
-                        isAurora ? 'lg:col-span-7' : 'lg:order-2 lg:col-span-7'
+                        isAurora ? 'lg:col-span-6' : 'lg:order-2 lg:col-span-6'
                       }
                     >
                       <div className="flex flex-wrap items-center gap-3">
@@ -63,7 +61,7 @@ export function ProjectsSection({ onSelectProject }) {
                       </p>
 
                       {/* Key Engineering Metrics */}
-                      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-y border-border/80 py-3.5">
+                      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-y border-border/80 py-3.5">
                         {project.stats.map((stat) => (
                           <div key={stat.label} className="flex items-baseline gap-1.5">
                             <span className="font-mono text-sm font-semibold text-fg sm:text-base">
@@ -129,24 +127,24 @@ export function ProjectsSection({ onSelectProject }) {
                           className="inline-flex items-center gap-1.5 rounded-xl border border-transparent px-3 py-2.5 font-mono text-xs font-medium text-accent transition-colors hover:border-accent/30 hover:bg-accent/[0.08]"
                         >
                           <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Architecture Details</span>
+                          <span>Case Study &amp; Architecture</span>
                         </button>
                       </div>
                     </div>
 
-                    {/* Visual Schematic Column */}
+                    {/* Framed Preview Column */}
                     <div
                       className={
-                        isAurora ? 'lg:col-span-5' : 'lg:order-1 lg:col-span-5'
+                        isAurora ? 'lg:col-span-6' : 'lg:order-1 lg:col-span-6'
                       }
                     >
                       <button
                         type="button"
                         onClick={() => onSelectProject(project)}
-                        className="block w-full text-left transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface rounded-xl"
-                        aria-label={`Inspect ${project.title} architecture details`}
+                        className="block w-full rounded-xl text-left transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                        aria-label={`Inspect ${project.title} case study and architecture`}
                       >
-                        {isAurora ? <AuroraSchematic /> : <DevynixSchematic />}
+                        <ProjectPreviewFrame project={project} />
                       </button>
                     </div>
                   </div>

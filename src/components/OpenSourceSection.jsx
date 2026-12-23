@@ -50,9 +50,10 @@ export function OpenSourceSection() {
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3.5 font-mono text-[11px]">
-                  <span className="truncate text-muted">{item.repo}</span>
-                  <span className="shrink-0 text-fg">{item.impact}</span>
+                {/* Stacked repo slug and impact for crisp alignment at 375px & 768px */}
+                <div className="mt-4 space-y-1.5 border-b border-border/80 pb-3.5 font-mono text-[11px]">
+                  <p className="text-muted">{item.displayRepo}</p>
+                  <p className="font-medium text-fg">{item.impact}</p>
                 </div>
 
                 <ul className="mt-4 flex-1 space-y-2.5 text-sm leading-relaxed text-muted">
@@ -67,7 +68,7 @@ export function OpenSourceSection() {
                   ))}
                 </ul>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="mt-6 flex flex-col gap-3 border-t border-border/60 pt-4">
                   <div className="flex flex-wrap gap-1.5">
                     {item.tags.map((tag) => (
                       <span
@@ -83,9 +84,9 @@ export function OpenSourceSection() {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-xs font-medium text-fg transition-colors hover:text-accent"
+                    className="inline-flex w-fit items-center gap-1 font-mono text-xs font-medium text-fg transition-colors hover:text-accent"
                   >
-                    <span>Repository</span>
+                    <span>View Repository</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>

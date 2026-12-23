@@ -1,23 +1,71 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Github, Layers, X } from 'lucide-react';
 import { AuroraSchematic, DevynixSchematic } from './ProjectVisuals';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function ProjectDrawer({ project, onClose }) {
+  const panelRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     if (!project) return undefined;
 
+    previousFocusRef.current = document.activeElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 20);
+
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusable = Array.from(
+          panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
+
+        if (!focusable.length) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+
+        if (!panelRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      const prev = previousFocusRef.current;
+      if (prev && typeof prev.focus === 'function') {
+        prev.focus();
+      }
     };
   }, [project, onClose]);
 
@@ -42,6 +90,7 @@ export function ProjectDrawer({ project, onClose }) {
 
           {/* Slide-over Panel */}
           <motion.aside
+            ref={panelRef}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -54,7 +103,7 @@ export function ProjectDrawer({ project, onClose }) {
                 <div className="flex items-center gap-2 font-mono text-xs text-accent">
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
-                    {project.index} / Architecture Brief · {project.year}
+                    {project.index} / Case Study · {project.year}
                   </span>
                 </div>
                 <h2
@@ -66,9 +115,10 @@ export function ProjectDrawer({ project, onClose }) {
                 <p className="mt-0.5 text-sm text-muted">{project.subtitle}</p>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-bg text-muted transition-colors hover:border-border-strong hover:text-fg"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-bg text-muted transition-colors hover:border-border-strong hover:text-fg"
                 aria-label="Close architecture details"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -81,52 +131,35 @@ export function ProjectDrawer({ project, onClose }) {
                 {project.tagline}
               </p>
 
-              {/* Metrics Grid */}
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {project.stats.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="rounded-xl border border-border bg-surface px-3.5 py-3"
-                  >
-                    <div className="font-mono text-lg font-semibold text-fg">
-                      {stat.value}
-                    </div>
-                    <div className="mt-0.5 font-mono text-[10px] text-subtle">
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Schematic Preview */}
+              {/* Case Study: Challenge → Architecture / Decision → Verification */}
               <div className="mt-6">
-                <h3 className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-subtle">
-                  System Overview
-                </h3>
-                {project.id === 'aurora' ? <AuroraSchematic /> : <DevynixSchematic />}
-              </div>
-
-              {/* Architecture Layers */}
-              <div className="mt-7">
                 <h3 className="mb-3 font-mono text-[11px] uppercase tracking-wider text-subtle">
-                  Engineering Breakdown
+                  Case Study Breakdown
                 </h3>
                 <div className="space-y-3">
-                  {project.architecture.map((layer) => (
+                  {project.caseStudy.map((entry) => (
                     <div
-                      key={layer.layer}
+                      key={entry.stage}
                       className="rounded-xl border border-border bg-surface p-4"
                     >
                       <div className="flex items-center gap-2 font-mono text-xs font-semibold text-fg">
                         <CheckCircle2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                        <span>{layer.layer}</span>
+                        <span>{entry.stage}</span>
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                        {layer.detail}
+                        {entry.detail}
                       </p>
                     </div>
                   ))}
                 </div>
+              </div>
+
+              {/* Architecture Schematic */}
+              <div className="mt-7">
+                <h3 className="mb-2.5 font-mono text-[11px] uppercase tracking-wider text-subtle">
+                  Architecture Overview
+                </h3>
+                {project.id === 'aurora' ? <AuroraSchematic /> : <DevynixSchematic />}
               </div>
 
               {/* Tech Stack */}

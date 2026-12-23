@@ -14,8 +14,20 @@
       content="Architecting production-grade web apps, real-time collaboration tools, and multi-LLM AI workspaces with clean code and automated testing."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Arsan Pathak — Full-Stack MERN Developer (arsan.dev)" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arsan Pathak — Full-Stack MERN Developer" />
+    <meta
+      name="twitter:description"
+      content="Architecting production-grade web apps, real-time collaboration tools, and multi-LLM AI workspaces with clean code and automated testing."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
     <meta name="theme-color" content="#09090B" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,10 +38,15 @@
       (function () {
         try {
           var saved = localStorage.getItem('arsan-theme');
-          if (saved === 'light') {
+          var isLight = saved === 'light';
+          if (isLight) {
             document.documentElement.classList.remove('dark');
           } else {
             document.documentElement.classList.add('dark');
+          }
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', isLight ? '#F8F8F7' : '#09090B');
           }
         } catch (e) {
           document.documentElement.classList.add('dark');

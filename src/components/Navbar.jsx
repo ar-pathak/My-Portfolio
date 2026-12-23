@@ -23,10 +23,10 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
         return;
       }
 
-      const readingLine = scrollY + Math.min(220, window.innerHeight * 0.28);
+      const threshold = Math.min(200, window.innerHeight * 0.25);
       let current = '';
       for (const sec of sections) {
-        if (sec.offsetTop <= readingLine) {
+        if (sec.getBoundingClientRect().top <= threshold) {
           current = sec.id;
         }
       }
@@ -59,7 +59,7 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
+      className={`sticky top-0 z-50 w-full transition-[background-color,border-color] duration-200 ${
         scrolled
           ? 'border-b border-border/80 bg-bg/85 backdrop-blur-xl'
           : 'border-b border-transparent bg-bg/40 backdrop-blur-sm'
@@ -69,22 +69,25 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
         {/* Monospace Logo */}
         <a
           href="#top"
-          className="group flex items-center gap-2 rounded-lg font-mono text-sm font-semibold tracking-tight text-fg transition-colors hover:text-accent"
+          className="group flex h-11 items-center gap-2 rounded-lg font-mono text-sm font-semibold tracking-tight text-fg transition-colors hover:text-accent md:h-9"
           aria-label="Arsan Pathak — Home"
         >
           <span className="inline-block h-2 w-2 rounded-full bg-accent transition-transform duration-200 group-hover:scale-125" />
           <span>{PROFILE.handle}</span>
         </a>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+        {/* Desktop & Tablet Nav */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-0.5 md:flex lg:gap-1"
+        >
           {NAV_LINKS.map((link) => {
             const active = activeSection === link.id;
             return (
               <a
                 key={link.id}
                 href={link.href}
-                className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors lg:px-3 lg:text-sm ${
                   active ? 'text-fg' : 'text-muted hover:text-fg'
                 }`}
               >
@@ -106,11 +109,11 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-fg sm:px-3"
+            className="inline-flex h-11 w-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface text-xs font-medium text-muted transition-colors hover:border-border-strong hover:text-fg sm:w-auto sm:px-3 md:h-9"
             aria-label="Open command palette"
           >
-            <Search className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Search</span>
+            <Search className="h-4 w-4 md:h-3.5 md:w-3.5" aria-hidden="true" />
+            <span className="hidden lg:inline">Search</span>
             <kbd className="hidden rounded border border-border bg-bg px-1.5 py-0.5 font-mono text-[10px] font-medium text-subtle sm:inline">
               {isMac ? '⌘K' : 'Ctrl K'}
             </kbd>
@@ -119,7 +122,7 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
           <button
             type="button"
             onClick={onToggleTheme}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-fg"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-fg md:h-9 md:w-9"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           >
@@ -133,7 +136,7 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-fg md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-fg md:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
@@ -178,7 +181,7 @@ export function Navbar({ theme, onToggleTheme, onOpenPalette }) {
               <div className="mt-2 border-t border-border pt-3">
                 <a
                   href={PROFILE.resumeUrl}
-                  download
+                  download="Arsan_Pathak_Resume.pdf"
                   className="flex w-full items-center justify-center rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-fg transition-colors hover:border-border-strong"
                 >
                   Download Resume

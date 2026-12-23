@@ -56,12 +56,12 @@ export function Hero({ onCopy }) {
           >
             {/* Status Badge */}
             <motion.div variants={item} className="mb-7">
-              <span className="inline-flex items-center gap-2.5 rounded-full border border-accent/30 bg-accent/[0.08] px-3.5 py-1.5 font-mono text-xs font-medium text-accent">
-                <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-accent/30 bg-accent/[0.08] px-3 py-1.5 font-mono text-[11px] font-medium text-accent sm:gap-2.5 sm:px-3.5 sm:text-xs">
+                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
                   <span className="relative inline-flex h-2 w-2 animate-pulse-dot rounded-full bg-accent" />
                 </span>
-                {PROFILE.availability}
+                <span>{PROFILE.availability}</span>
               </span>
             </motion.div>
 
@@ -88,11 +88,11 @@ export function Hero({ onCopy }) {
             {/* Primary CTAs */}
             <motion.div
               variants={item}
-              className="mt-9 flex flex-wrap items-center gap-3.5"
+              className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
             >
               <a
                 href="#projects"
-                className="group inline-flex items-center gap-2 rounded-xl bg-fg px-5 py-3 text-sm font-semibold text-bg transition-all hover:opacity-90"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-fg px-5 py-3 text-sm font-semibold text-bg transition-opacity hover:opacity-90 sm:w-auto"
               >
                 <span>View Projects</span>
                 <ArrowDownRight
@@ -103,8 +103,8 @@ export function Hero({ onCopy }) {
 
               <a
                 href={PROFILE.resumeUrl}
-                download
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-fg transition-colors hover:border-border-strong hover:bg-surface-hover"
+                download="Arsan_Pathak_Resume.pdf"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-fg transition-colors hover:border-border-strong hover:bg-surface-hover sm:w-auto"
               >
                 <Download className="h-4 w-4 text-muted" aria-hidden="true" />
                 <span>Download Resume</span>

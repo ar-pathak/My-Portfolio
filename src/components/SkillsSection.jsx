@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Cloud,
   Database,
@@ -19,8 +18,6 @@ const ICONS = {
 };
 
 export function SkillsSection() {
-  const [selectedSkill, setSelectedSkill] = useState(null);
-
   return (
     <section
       id="skills"
@@ -77,23 +74,14 @@ export function SkillsSection() {
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-2">
-                    {group.items.map((skill) => {
-                      const active = selectedSkill === skill;
-                      return (
-                        <button
-                          key={skill}
-                          type="button"
-                          onClick={() => setSelectedSkill(active ? null : skill)}
-                          className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-medium transition-all ${
-                            active
-                              ? 'border-accent/60 bg-accent/15 text-accent'
-                              : 'border-border bg-bg text-muted hover:border-border-strong hover:text-fg'
-                          }`}
-                        >
-                          {skill}
-                        </button>
-                      );
-                    })}
+                    {group.items.map((skill) => (
+                      <span
+                        key={skill}
+                        className="rounded-lg border border-border bg-bg px-2.5 py-1.5 font-mono text-xs font-medium text-muted"
+                      >
+                        {skill}
+                      </span>
+                    ))}
                   </div>
                 </SpotlightCard>
               </Reveal>

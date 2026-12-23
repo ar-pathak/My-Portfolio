@@ -1,7 +1,10 @@
 import {
   Activity,
+  ArrowDown,
+  ArrowRight,
   CheckCircle2,
   Cpu,
+  ExternalLink,
   GitBranch,
   Layers,
   Lock,
@@ -90,27 +93,33 @@ export function DevynixSchematic() {
         </div>
       </div>
 
-      {/* LLM Failover Pipeline */}
-      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-        <span className="rounded-md border border-accent/40 bg-accent/10 px-2 py-1 text-accent">
+      {/* LLM Failover Pipeline — stacked on <sm so no dangling arrow */}
+      <div className="flex flex-col items-stretch gap-1.5 text-[10px] sm:flex-row sm:items-center sm:gap-1.5">
+        <span className="rounded-md border border-accent/40 bg-accent/10 px-2.5 py-1.5 text-center text-accent sm:flex-1 sm:px-2 sm:py-1">
           1. GitHub Models
         </span>
-        <span className="text-subtle">→</span>
-        <span className="rounded-md border border-border bg-surface px-2 py-1 text-muted">
+        <span className="flex justify-center text-subtle" aria-hidden="true">
+          <ArrowDown className="h-3 w-3 sm:hidden" />
+          <ArrowRight className="hidden h-3 w-3 sm:block" />
+        </span>
+        <span className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-center text-muted sm:flex-1 sm:px-2 sm:py-1">
           2. Groq
         </span>
-        <span className="text-subtle">→</span>
-        <span className="rounded-md border border-border bg-surface px-2 py-1 text-muted">
+        <span className="flex justify-center text-subtle" aria-hidden="true">
+          <ArrowDown className="h-3 w-3 sm:hidden" />
+          <ArrowRight className="hidden h-3 w-3 sm:block" />
+        </span>
+        <span className="rounded-md border border-border bg-surface px-2.5 py-1.5 text-center text-muted sm:flex-1 sm:px-2 sm:py-1">
           3. Gemini API
         </span>
       </div>
 
-      {/* Minimal Monaco-style snippet diff */}
+      {/* Minimal Monaco-style valid Mongoose snippet diff */}
       <div className="mt-3.5 overflow-hidden rounded-lg border border-border bg-surface">
         <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-[10px] text-subtle">
           <span className="flex items-center gap-1.5">
             <GitBranch className="h-3 w-3" aria-hidden="true" />
-            <span>review.ts</span>
+            <span>user.service.js</span>
           </span>
           <span className="flex items-center gap-1 text-accent">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -118,21 +127,23 @@ export function DevynixSchematic() {
           </span>
         </div>
         <div className="space-y-1 p-3 text-[10.5px] leading-relaxed">
-          <div className="flex gap-3 text-subtle">
-            <span className="select-none">14</span>
-            <span>export async function fetchUser(id: string) {'{'}</span>
+          <div className="flex gap-2.5 text-subtle">
+            <span className="w-4 shrink-0 select-none text-right">14</span>
+            <span>export async function getUser(email) {'{'}</span>
           </div>
-          <div className="flex gap-3 rounded bg-red-500/10 px-1 text-red-500 dark:text-red-400">
-            <span className="select-none opacity-60">15</span>
-            <span>- return await db.users.findOne({'{ id }'});</span>
+          <div className="flex gap-2.5 rounded bg-red-500/10 px-1 text-red-700 dark:text-red-400">
+            <span className="w-4 shrink-0 select-none text-right opacity-80">15</span>
+            <span className="break-all sm:break-normal">- const user = await User.findOne({'{ email }'});</span>
           </div>
-          <div className="flex gap-3 rounded bg-accent/10 px-1 text-accent">
-            <span className="select-none opacity-70">15</span>
-            <span>+ return db.users.findOne({'{ id }'}, {'{ lean: true }'});</span>
+          <div className="flex gap-2.5 rounded bg-accent/10 px-1 text-accent">
+            <span className="w-4 shrink-0 select-none text-right opacity-80">15</span>
+            <span className="break-all sm:break-normal">
+              + const user = await User.findOne({'{ email }'}).select(&apos;name role&apos;).lean();
+            </span>
           </div>
-          <div className="flex gap-3 text-subtle">
-            <span className="select-none">16</span>
-            <span>{'}'}</span>
+          <div className="flex gap-2.5 text-subtle">
+            <span className="w-4 shrink-0 select-none text-right">16</span>
+            <span>return user; {'}'}</span>
           </div>
         </div>
       </div>
@@ -142,6 +153,47 @@ export function DevynixSchematic() {
         <span>TS · JS · Python · Go · Rust · +3</span>
         <span className="text-muted">Monaco Editor</span>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Framed browser preview used on the main project cards.
+ * Displays a real screenshot when `project.previewImage` is provided,
+ * otherwise cleanly falls back to the schematic view.
+ */
+export function ProjectPreviewFrame({ project }) {
+  const host = project.liveUrl.replace(/^https?:\/\//, '');
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-bg transition-colors duration-200 group-hover:border-border-strong">
+      {/* Minimal Browser Chrome */}
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-surface/80 px-3.5 py-2.5">
+        <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+          <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
+        </div>
+        <div className="min-w-0 flex-1 truncate rounded-md border border-border bg-bg px-2.5 py-1 text-center font-mono text-[10px] text-subtle">
+          {host}
+        </div>
+        <ExternalLink className="h-3 w-3 shrink-0 text-subtle" aria-hidden="true" />
+      </div>
+
+      {project.previewImage ? (
+        <div className="aspect-[16/10] w-full overflow-hidden bg-surface">
+          <img
+            src={project.previewImage}
+            alt={`${project.title} — ${project.subtitle} preview`}
+            loading="lazy"
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+        </div>
+      ) : (
+        <div className="p-3 sm:p-4">
+          {project.id === 'aurora' ? <AuroraSchematic /> : <DevynixSchematic />}
+        </div>
+      )}
     </div>
   );
 }

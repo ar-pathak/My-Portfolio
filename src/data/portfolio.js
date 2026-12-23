@@ -2,8 +2,7 @@ export const PROFILE = {
   name: 'Arsan Pathak',
   handle: 'arsan.dev',
   role: 'Full-Stack MERN Developer',
-  availability: 'Available for Freelance & Full-Stack Roles',
-  headline: 'Arsan Pathak — Full-Stack MERN Developer building scalable, real-time web systems.',
+  availability: 'Available for Freelance & Full-Stack',
   subheadline:
     'Architecting production-grade web apps, real-time collaboration tools, and multi-LLM AI workspaces with clean code and automated testing.',
   location: 'Azamgarh, Uttar Pradesh, India',
@@ -27,7 +26,7 @@ export const NAV_LINKS = [
 
 export const METRICS = [
   {
-    value: '219+',
+    value: '219',
     label: 'REST Endpoints Architected',
     meta: '19 backend modules',
   },
@@ -55,17 +54,17 @@ export const PROJECTS = [
     title: 'Aurora',
     subtitle: 'Full-Stack MERN Collaboration Platform',
     tagline:
-      'Multi-tenant workspace platform combining project orchestration, analytics, social feeds, real-time messaging, and WebRTC audio-video calling.',
+      'Multi-tenant workspace platform unifying project management, analytics, social feeds, real-time messaging, and WebRTC audio-video calling.',
     liveUrl: 'https://mern-stack-cloud-based-task-manager.vercel.app',
     githubUrl: 'https://github.com/ar-pathak/MERN-Stack-Cloud-Based-Task-Manager-Application',
-    featured: true,
+    previewImage: '/screenshots/aurora.png',
     year: '2026',
     role: 'Full-Stack Architect',
     stats: [
       { value: '219', label: 'REST Endpoints' },
-      { value: '28', label: 'MongoDB Models' },
+      { value: '28', label: 'Mongoose Models' },
       { value: '19', label: 'Backend Modules' },
-      { value: '264', label: 'Test Files' },
+      { value: '4-Tier', label: 'RBAC' },
     ],
     stack: [
       'React',
@@ -81,31 +80,26 @@ export const PROJECTS = [
       'Nodemailer',
     ],
     highlights: [
-      'Multi-tenant platform spanning 4 core areas (Workspaces, Task Management, Analytics, Social Feed) across 19 backend modules, 219 REST endpoints, and 28 MongoDB models.',
+      'Multi-tenant architecture spanning 4 core areas: Workspaces, Task Management, Analytics, and Social Feed.',
       '4-tier RBAC (Owner, Admin, Member, Viewer) with JWT access/refresh token rotation, HTTP-only cookies, Google/GitHub OAuth, and layered rate limiting.',
       'Real-time chat, live notifications, typing indicators, read receipts, and 1:1/group audio-video calling via Socket.IO & WebRTC.',
-      '264 automated unit & integration test files ensuring release reliability.',
+      'Cloud media handling with Cloudinary and transactional emails via Nodemailer, backed by automated unit & integration testing.',
     ],
-    architecture: [
+    caseStudy: [
       {
-        layer: 'Access & Security',
+        stage: 'Challenge',
         detail:
-          '4-tier RBAC (Owner, Admin, Member, Viewer) enforced at route and resource level with JWT access/refresh token rotation, HTTP-only cookies, Google/GitHub OAuth, and layered rate limiting.',
+          'Coordinate Workspaces, Task Management, Analytics, and a Social Feed inside a single multi-tenant platform with strict role boundaries and low-latency team communication.',
       },
       {
-        layer: 'Domain Architecture',
+        stage: 'Architecture / Decision',
         detail:
-          'Modular MVC structure separating 19 domain backend modules across Workspaces, Task Management, Analytics, and Social Feed backed by 28 relational Mongoose schemas.',
+          'Organized into a modular MVC backend with 19 domain modules, 219 REST endpoints, and 28 referenced Mongoose models. Enforced 4-tier RBAC via JWT access/refresh token rotation in HTTP-only cookies, Google/GitHub OAuth, and layered rate limiting. Paired Socket.IO event channels with WebRTC signaling for chat, presence, and 1:1/group calls.',
       },
       {
-        layer: 'Real-Time Transport',
+        stage: 'Verification',
         detail:
-          'Event-driven Socket.IO channels power instant chat, typing indicators, read receipts, and live notifications, paired with WebRTC signaling for 1:1 and group audio-video calls.',
-      },
-      {
-        layer: 'Media & Verification',
-        detail:
-          'Cloud asset pipelines with Cloudinary, transactional workflows via Nodemailer, and 264 automated test files spanning Jest, Vitest, and Supertest.',
+          'Validated across 264 automated unit and integration test files using Jest, Vitest, and Supertest to guard release reliability across auth, API, and UI flows.',
       },
     ],
   },
@@ -115,10 +109,10 @@ export const PROJECTS = [
     title: 'Devynix-AI',
     subtitle: 'Multi-LLM AI Code Review Workspace',
     tagline:
-      'Resilient AI-powered code review environment featuring automated multi-provider rotation, inline Monaco annotations, and one-click code fixes.',
+      'AI-powered code review environment featuring automated multi-provider rotation, inline Monaco annotations, and one-click code replacements.',
     liveUrl: 'https://devynix-ai.vercel.app',
     githubUrl: 'https://github.com/ar-pathak/Devynix-AI',
-    featured: false,
+    previewImage: '/screenshots/devynix-ai.png',
     year: '2026',
     role: 'Creator & Full-Stack Developer',
     stats: [
@@ -136,25 +130,25 @@ export const PROJECTS = [
       'Gemini API',
     ],
     highlights: [
-      'Automated multi-LLM provider rotation and fallback pipeline across GitHub Models, Groq, and Gemini.',
-      'Interactive Monaco Editor workspace with snippet-level highlighting, hover insights, and one-click AI code replacements.',
-      'Polyglot code analysis supporting 8+ languages including TypeScript, Go, and Rust.',
+      'Automated provider rotation and fallback pipeline across GitHub Models, Groq, and Gemini API to stay resilient under rate limits.',
+      'Interactive Monaco Editor workspace with snippet-level highlighting, contextual hover insights, and one-click AI code replacements.',
+      'Polyglot review workflow covering TypeScript, Go, Rust, and 5+ additional languages.',
     ],
-    architecture: [
+    caseStudy: [
       {
-        layer: 'LLM Failover Pipeline',
+        stage: 'Challenge',
         detail:
-          'Unified Express orchestration layer rotating across GitHub Models, Groq, and Gemini API with automatic fallback when rate limits or upstream errors occur.',
+          'Single-provider AI review apps stall when rate limits or upstream errors strike, and plain text review responses force developers to copy-paste fixes manually.',
       },
       {
-        layer: 'Monaco Editor Integration',
+        stage: 'Architecture / Decision',
         detail:
-          'Custom Monaco decorations render snippet-level issue highlighting, contextual hover insights, and direct one-click AI replacement edits inside the editor buffer.',
+          'Built a unified Express orchestration layer that rotates across GitHub Models, Groq, and Gemini API with automatic failover. Integrated custom Monaco Editor decorations for snippet-level issue highlights, hover insights, and direct one-click buffer replacements.',
       },
       {
-        layer: 'Polyglot Analysis',
+        stage: 'Verification',
         detail:
-          'Structured review prompts tuned across 8+ programming languages including TypeScript, JavaScript, Python, Go, and Rust with clean diagnostic output.',
+          'Tuned structured review diagnostics across 8+ languages including TypeScript, JavaScript, Python, Go, and Rust inside an interactive live workspace.',
       },
     ],
   },
@@ -163,9 +157,10 @@ export const PROJECTS = [
 export const OPEN_SOURCE = [
   {
     id: 'kireitab',
-    repo: 'khdxsohee/KireiTab',
+    displayRepo: 'khdxsohee/KireiTab',
     title: 'KireiTab',
     category: 'Browser Extension',
+    // TODO: replace with merged PR URL (e.g., https://github.com/khdxsohee/KireiTab/pull/<id>)
     url: 'https://github.com/khdxsohee/KireiTab',
     status: 'Merged',
     impact: '50+ HD Wallpapers',
@@ -177,14 +172,16 @@ export const OPEN_SOURCE = [
   },
   {
     id: 'lets-talk-cdc',
-    repo: 'sandgraal/Lets-Talk-CDC-Change-Feed-Playground',
+    displayRepo: 'sandgraal/Lets-Talk-CDC',
     title: 'Lets-Talk-CDC',
     category: 'Change Feed Playground',
+    // TODO: replace with merged PR URL (e.g., https://github.com/sandgraal/Lets-Talk-CDC-Change-Feed-Playground/pull/<id>)
     url: 'https://github.com/sandgraal/Lets-Talk-CDC-Change-Feed-Playground',
     status: 'Merged',
-    impact: 'A11y & 60fps UI',
+    impact: 'A11y & GPU-accelerated UI',
     points: [
-      'Implemented GPU-accelerated CSS animations and accessibility (A11y) compliance for interactive components.',
+      'Implemented GPU-accelerated CSS animations for smoother interactive state transitions.',
+      'Added accessibility (A11y) improvements with prefers-reduced-motion support and keyboard focus-visible states.',
     ],
     tags: ['CSS Animations', 'GPU Compositing', 'A11y', 'UI Polish'],
   },
@@ -226,7 +223,7 @@ export const SKILL_GROUPS = [
     id: 'database',
     code: '03',
     title: 'Database',
-    description: 'Relational document modeling, query tuning, and client-side storage.',
+    description: 'Document modeling, query tuning, and client-side storage.',
     span: 'lg:col-span-4',
     items: [
       'MongoDB',

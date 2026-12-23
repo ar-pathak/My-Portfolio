@@ -66,11 +66,19 @@ export default function App() {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       const root = document.documentElement;
+      root.classList.add('theme-switching');
       if (next === 'dark') {
         root.classList.add('dark');
       } else {
         root.classList.remove('dark');
       }
+      // Force synchronous style flush so all elements switch atomically
+      void root.offsetWidth;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          root.classList.remove('theme-switching');
+        });
+      });
       try {
         localStorage.setItem('arsan-theme', next);
       } catch {
@@ -98,7 +106,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-bg text-fg transition-colors duration-200">
+    <div className="min-h-screen bg-bg text-fg">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-bg"
